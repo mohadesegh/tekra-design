@@ -11,6 +11,7 @@ export default function Store({products,content}){
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem('tekra-cart')||'[]');setCart(Array.isArray(saved)?saved:[])}catch{}setReady(true)},[]);
  useEffect(()=>{if(ready)localStorage.setItem('tekra-cart',JSON.stringify(cart))},[cart,ready]);
  useEffect(()=>{const close=e=>{if(e.key==='Escape'){setActive(null);setDrawer(false)}};addEventListener('keydown',close);return()=>removeEventListener('keydown',close)},[]);
+ useEffect(()=>{const header=document.querySelector('header');const update=()=>header?.classList.toggle('isScrolled',window.scrollY>80);update();addEventListener('scroll',update,{passive:true});const images=[...document.images];Promise.allSettled(images.map(image=>image.decode?.()||Promise.resolve())).then(()=>ScrollTrigger.refresh());return()=>removeEventListener('scroll',update)},[]);
  useEffect(()=>{if(!active&&!drawer)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[active,drawer]);
  const categories=['All',...new Set(products.map(p=>p.category))],colors=['All',...new Set(products.map(p=>p.color))];
  const visible=useMemo(()=>{const q=query.trim().toLowerCase();const list=products.filter(p=>(category==='All'||p.category===category)&&(color==='All'||p.color===color)&&(!q||[p.name,p.color,p.category,p.material].join(' ').toLowerCase().includes(q)));return [...list].sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:a.id-b.id)},[products,category,color,query,sort]);
